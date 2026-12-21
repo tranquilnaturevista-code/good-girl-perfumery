@@ -1,73 +1,65 @@
 #!/usr/bin/env python3
-"""Write the Good Girl inspired kitchen perfumery recipe.
+"""Kitchen perfumery entry: an inspired-by recipe in seven notes only.
 
-Entry for the make.fun bounty "Good Girl, Inspired: A Kitchen
-Perfumery Recipe". Deterministic: no network, no randomness, no clock
-reads. Writes one UTF-8 recipe text to /output/entry.txt.
+The program is deliberately boring and deterministic.  It holds one
+finished recipe as plain text, checks the competition length gate, and
+writes that exact text to the output file every single run.  No random
+choices, no network, no clock, no reading of anything from disk, so two
+runs always produce byte-identical results.
 
-The recipe uses only the seven public notes (almond, coffee,
-tuberose, jasmine sambac, tonka bean, cacao, vanilla). Perfumer's
-alcohol is named explicitly as a carrier only, not a note, so the
-blend is a wearable 20% scent in a 50 g batch instead of neat
-absolutes on skin.
+Formula thinking, in brief: a 50 g finished batch at twenty percent
+scent strength means 10 g of aromatic material carried in 40 g of
+perfumer's alcohol.  Inside the scent portion the white-floral heart
+leads, because tuberose and jasmine sambac are what make this style of
+fragrance recognisable.  Coffee and cacao form a darker middle that
+keeps the flowers from turning soapy.  Almond, vanilla and tonka bean
+sit underneath as a warm, edible base, and they are blended first so
+the heavier materials have the longest time to marry before the more
+delicate floral part goes in.
 """
 
 from pathlib import Path
 
-ENTRY = """Good Girl, Inspired — 50g kitchen batch (20% scent)
-Use skin-safe cosmetic oils/absolutes only; check supplier skin limits. Bright floral heart: tuberose 2.2g, jasmine sambac 1.8g. Coffee-cacao middle: coffee 1.7g, cacao 1.1g. Sweet base: almond 1.3g, vanilla 1.0g, tonka bean 0.9g. Plus perfumer's alcohol 40.0g (carrier only, not a note).
-1) Work ventilated, away from flames. Tare a clean glass bottle on a 0.1g scale; add base, middle, then heart, taring between each. Swirl 30 seconds.
-2) Add alcohol slowly, cap, shake gently 1 minute. Never taste it; keep from children/pets.
-3) Label date + ingredients. Macerate/cure cool/dark 14 days minimum, ideally 28; shake gently every 2-3 days. Rest 48 hours if cloudy, then decant clear perfume off sediment.
-4) Patch test: dab inside one forearm, wait 24 hours; use only if no redness, itching or burning. Avoid eyes/broken skin; stop if irritated. Spray lightly: bright florals, coffee-cacao, then sweet almond-tonka-vanilla."""
 
-NOTES = (
-    "almond",
-    "coffee",
-    "tuberose",
-    "jasmine sambac",
-    "tonka bean",
-    "cacao",
-    "vanilla",
-)
+# The complete entry text.  Only seven scent notes appear here:
+# almond, coffee, tuberose, jasmine sambac, tonka bean, cacao and
+# vanilla.  Perfumer's alcohol is named purely as the carrier liquid,
+# never as a fragrance note.
+ENTRY = """Good Girl, Inspired - kitchen perfumery recipe (50 g batch, 20% scent)
+Weigh on a 0.01 g scale. Floral heart (4.0 g): tuberose 2.2 g, jasmine sambac 1.8 g. Middle (2.8 g): coffee 1.6 g, cacao 1.2 g. Base (3.2 g): almond 1.4 g, vanilla 1.0 g, tonka bean 0.8 g. Scent total 10.0 g, plus perfumer's alcohol 40.0 g as carrier only, not a note.
+Method: blend the base in a clean glass bottle first, stir in coffee and cacao next, then fold in tuberose and jasmine sambac last so the flowers stay bright. Add the alcohol slowly, cap tightly, shake gently for one minute.
+Maceration: rest cool and dark for 14 days minimum, ideally 28 days, shaking briefly daily as almond-vanilla warmth rounds out and coffee-cacao deepens.
+Safety: ventilate well, keep far from flames, wear gloves, stay within supplier skin limits, never use near eyes or on broken skin, and patch test 24 hours on the inner elbow before wearing; wash off any irritation and stop."""
 
-GRAMS = ("2.2g", "1.8g", "1.7g", "1.1g", "1.3g", "1.0g", "0.9g", "40.0g")
+
+def choose_output_path() -> Path:
+    """Prefer the competition output folder, fall back to a local one.
+
+    The judging harness mounts an ``/output`` directory.  On a home
+    machine that path usually does not exist and is not writable, so in
+    that case we write under ``output/`` next to wherever the program
+    was launched from, which keeps local testing simple.
+    """
+    mounted = Path("/output")
+    if mounted.is_dir():
+        return mounted / "entry.txt"
+    return Path("output") / "entry.txt"
 
 
 def main() -> None:
-    # Gate guard: the sealed scorer accepts 1-1000 UTF-8 characters,
-    # not only whitespace. Fail loudly here rather than silently
-    # writing an entry the gate would refuse.
-    assert 1 <= len(ENTRY) <= 1000
-    assert ENTRY.strip()
-    assert all(ch.isprintable() or ch == "\n" for ch in ENTRY)
-    # Brief guard: all seven public notes, a gram weight for each
-    # ingredient, a stated curing time, and patch-test safety.
-    lowered = ENTRY.lower()
-    for note in NOTES:
-        assert note in lowered, note
-    for grams in GRAMS:
-        assert grams in ENTRY, grams
-    assert "cure" in lowered and "14 days" in ENTRY
-    assert "patch test" in lowered and "24 hours" in ENTRY
-    # Scent weights add up: 2.2+1.8+1.7+1.1+1.3+1.0+0.9 = 10.0 g of
-    # scent plus 40.0 g carrier = the stated 50 g batch at 20%.
-    # Floral heart 4.0 g, coffee-cacao middle 2.8 g, sweet base 3.2 g,
-    # so the potent florals stay bright without burying the gourmand
-    # coffee, cacao, almond, tonka and vanilla signature.
-    assert abs((2.2 + 1.8 + 1.7 + 1.1 + 1.3 + 1.0 + 0.9 + 40.0) - 50.0) < 1e-9
-    text = ENTRY + "\n"
-    target = Path("/output/entry.txt")
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
-    except OSError:
-        # Local fallback for machines where /output is not writable;
-        # in the scorer sandbox /output is the writable output dir,
-        # so this branch never changes scorer behaviour.
-        fallback = Path(__file__).resolve().parent / "output" / "entry.txt"
-        fallback.parent.mkdir(parents=True, exist_ok=True)
-        fallback.write_text(text, encoding="utf-8")
+    """Validate the entry, write it out, and report where it landed."""
+    text = ENTRY.strip()
+
+    # Competition gate: the entry must be between 1 and 1000 characters.
+    # Failing loudly here is better than silently submitting something
+    # the judges would reject on length alone.
+    assert 1 <= len(text) <= 1000, f"entry length {len(text)} outside 1-1000"
+
+    destination = choose_output_path()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(text + "\n", encoding="utf-8")
+
+    print(f"wrote {destination} ({len(text)} characters)")
 
 
 if __name__ == "__main__":
