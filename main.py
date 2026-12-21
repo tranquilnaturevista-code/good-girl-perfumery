@@ -15,11 +15,11 @@ absolutes on skin.
 from pathlib import Path
 
 ENTRY = """Good Girl, Inspired — 50g kitchen batch (20% scent)
-Use cosmetic-grade fragrance oils/absolutes only. Bright floral heart: tuberose 2.5g, jasmine sambac 2.0g. Coffee-cacao middle: coffee 1.5g, cacao 1.0g. Sweet base: almond 1.2g, vanilla 1.0g, tonka bean 0.8g. Plus perfumer's alcohol 40.0g (carrier only, not a note).
-1) Set a glass bottle on a 0.1g kitchen scale and tare it. Add base, then middle, then heart, taring between each; swirl 30 seconds.
-2) Add the alcohol slowly, cap, shake gently 1 minute. Keep away from flames; never taste it.
-3) Label with date. Macerate/cure in a cool, dark cupboard 14 days minimum, ideally 28; shake every 2-3 days. Decant clear perfume off any sediment.
-4) Patch test: dab a little inside one elbow, wait 24 hours, use only if no redness, itching or burning. Avoid eyes and broken skin; stop if irritated. Spray lightly—floral first, then coffee-cacao, drying to sweet almond-tonka-vanilla."""
+Use skin-safe cosmetic oils/absolutes only; check supplier skin limits. Bright floral heart: tuberose 2.2g, jasmine sambac 1.8g. Coffee-cacao middle: coffee 1.7g, cacao 1.1g. Sweet base: almond 1.3g, vanilla 1.0g, tonka bean 0.9g. Plus perfumer's alcohol 40.0g (carrier only, not a note).
+1) Work ventilated, away from flames. Tare a clean glass bottle on a 0.1g scale; add base, middle, then heart, taring between each. Swirl 30 seconds.
+2) Add alcohol slowly, cap, shake gently 1 minute. Never taste it; keep from children/pets.
+3) Label date + ingredients. Macerate/cure cool/dark 14 days minimum, ideally 28; shake gently every 2-3 days. Rest 48 hours if cloudy, then decant clear perfume off sediment.
+4) Patch test: dab inside one forearm, wait 24 hours; use only if no redness, itching or burning. Avoid eyes/broken skin; stop if irritated. Spray lightly: bright florals, coffee-cacao, then sweet almond-tonka-vanilla."""
 
 NOTES = (
     "almond",
@@ -31,7 +31,7 @@ NOTES = (
     "vanilla",
 )
 
-GRAMS = ("2.5g", "2.0g", "1.5g", "1.0g", "1.2g", "0.8g", "40.0g")
+GRAMS = ("2.2g", "1.8g", "1.7g", "1.1g", "1.3g", "1.0g", "0.9g", "40.0g")
 
 
 def main() -> None:
@@ -50,9 +50,12 @@ def main() -> None:
         assert grams in ENTRY, grams
     assert "cure" in lowered and "14 days" in ENTRY
     assert "patch test" in lowered and "24 hours" in ENTRY
-    # Scent weights add up: 2.5+2.0+1.5+1.0+1.2+1.0+0.8 = 10.0 g of
+    # Scent weights add up: 2.2+1.8+1.7+1.1+1.3+1.0+0.9 = 10.0 g of
     # scent plus 40.0 g carrier = the stated 50 g batch at 20%.
-    assert abs((2.5 + 2.0 + 1.5 + 1.0 + 1.2 + 1.0 + 0.8 + 40.0) - 50.0) < 1e-9
+    # Floral heart 4.0 g, coffee-cacao middle 2.8 g, sweet base 3.2 g,
+    # so the potent florals stay bright without burying the gourmand
+    # coffee, cacao, almond, tonka and vanilla signature.
+    assert abs((2.2 + 1.8 + 1.7 + 1.1 + 1.3 + 1.0 + 0.9 + 40.0) - 50.0) < 1e-9
     text = ENTRY + "\n"
     target = Path("/output/entry.txt")
     try:
